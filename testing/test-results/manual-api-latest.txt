@@ -1,0 +1,33 @@
+Executed 2026-11-26 23:04:47 +05:30 against http://localhost:8080
+TOTAL=26; PASS=26; FAIL=0
+
+Id       Name                                            Status Actual
+--       ----                                            ------ ------
+AUTH-01  Register a valid account                        PASS   HTTP 200; expected HTTP 200
+AUTH-02  Reject duplicate email registration             PASS   HTTP 400; expected HTTP 400
+AUTH-03  Login with valid credentials and receive JWT    PASS   HTTP 200; expected HTTP 200
+AUTH-04  Reject incorrect password                       PASS   HTTP 403; expected HTTP 403
+AUTH-05  Reject protected request without JWT            PASS   HTTP 403; expected HTTP 403
+AUTH-06  Reject protected request with invalid JWT       PASS   HTTP 403; expected HTTP 403
+AUTH-07  Reject invalid signup fields                    PASS   HTTP 400; expected HTTP 400
+PROJ-01  Create project with default workflow            PASS   HTTP 200; expected HTTP 200
+PROJ-02  Project response includes owner and four stages PASS   memberCount=1; stages=4
+TASK-01  Create task in To Do                            PASS   HTTP 200; expected HTTP 200
+TASK-02  Reject task with blank title                    PASS   HTTP 400; expected HTTP 400
+TASK-03  Edit task title                                 PASS   HTTP 200; title=Edited 675e91326f
+TASK-04  Move task to In Progress                        PASS   HTTP 200; stageId=50
+TASK-04P Verify moved task persists after a fresh GET    PASS   HTTP 200; stageId=50
+STAGE-01 Prevent deleting a stage that contains a task   PASS   HTTP 409; expected HTTP 409
+ROLE-01A Register viewer account                         PASS   HTTP 200; expected HTTP 200
+ROLE-01B Owner invites viewer                            PASS   HTTP 200; expected HTTP 200
+ROLE-01C Viewer accepts invitation                       PASS   HTTP 200; expected HTTP 200
+ROLE-01D Viewer cannot create task                       PASS   HTTP 403; expected HTTP 403
+ROLE-01E Viewer cannot edit task                         PASS   HTTP 403; expected HTTP 403
+ROLE-01F Viewer cannot delete task                       PASS   HTTP 403; expected HTTP 403
+ROLE-02  Participant cannot delete task                  PASS   HTTP 403; expected HTTP 403
+TASK-05A Reject task using another project stage         PASS   HTTP 400; expected HTTP 400
+TASK-05B Reject deletion of another project stage        PASS   HTTP 400; expected HTTP 400
+TASK-06  Owner deletes task and associated history       PASS   HTTP 204; expected HTTP 204
+STAGE-02 Owner deletes empty workflow stage              PASS   HTTP 204; expected HTTP 204
+
+

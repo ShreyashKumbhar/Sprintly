@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -131,10 +132,12 @@ public class TaskController {
 
     /** Owner only. */
     @DeleteMapping("/{id}")
+    @Transactional
     public ResponseEntity<Void> deleteTask(@PathVariable Long id) {
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Task not found"));
         rbacService.requireRole(task.getProject().getId(), UserRole.owner);
+        taskStatusHistoryRepository.deleteByTaskId(id);
         taskRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }

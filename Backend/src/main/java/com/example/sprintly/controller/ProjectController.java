@@ -45,6 +45,8 @@ import com.example.sprintly.repository.WorkflowStageRepository;
 import com.example.sprintly.security.RbacService;
 
 import jakarta.validation.Valid;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 @RestController
 @RequestMapping("/api")
@@ -57,6 +59,7 @@ public class ProjectController {
     @Autowired private UserRepository userRepository;
     @Autowired private TaskStatusHistoryRepository taskStatusHistoryRepository;
     @Autowired private RbacService rbacService;
+    @PersistenceContext private EntityManager entityManager;
 
     // ── Mappers ──────────────────────────────────────────────────────────────
 
@@ -145,6 +148,9 @@ public class ProjectController {
                     .project(project).name(defaultStages[i]).stageOrder(i + 1).build());
         }
 
+        // Reload so the response includes membership and stage rows persisted after the project
+        // was first attached to the request's persistence context.
+        entityManager.clear();
         return ResponseEntity.ok(toProjectResponse(projectRepository.findById(project.getId()).orElseThrow()));
     }
 
@@ -226,6 +232,9 @@ public class ProjectController {
         rbacService.requireRole(projectId, UserRole.owner);
         WorkflowStage stage = workflowStageRepository.findById(stageId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Stage not found"));
+        if (!stage.getProject().getId().equals(projectId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stage does not belong to this project");
+        }
         if (stage.getTasks() != null && !stage.getTasks().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot delete a stage that contains tasks");
         }
@@ -254,6 +263,9 @@ public class ProjectController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Project not found"));
         WorkflowStage stage = workflowStageRepository.findById(req.getStageId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stage not found"));
+        if (!stage.getProject().getId().equals(projectId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Stage does not belong to this project");
+        }
 
         User assignee = null;
         if (req.getAssigneeEmail() != null && !req.getAssigneeEmail().isBlank()) {

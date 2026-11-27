@@ -22,3 +22,10 @@
 # !.claude/settings.json
 # !.claude/rules/
 # !.claude/skills/
+
+# Local test/build caches and logs
+**/.m2-repository/
+Backend/target/
+Frontend/dist/
+testing/selenium/target/
+Backend/junit-run.log

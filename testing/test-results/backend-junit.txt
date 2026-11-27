@@ -1,0 +1,6 @@
+Backend JUnit execution
+Command: Backend/mvnw.cmd clean verify
+Result: BUILD SUCCESS
+JUnit 5: 7 tests, 0 failures, 0 errors, 0 skipped
+Database: isolated in-memory H2 test profile
+JaCoCo report generated: Backend/target/site/jacoco/index.html
